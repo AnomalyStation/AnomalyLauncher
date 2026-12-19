@@ -1,0 +1,23 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Anomaly.Launcher.ViewModels"
+        xmlns:chrome="using:Avalonia.Controls.Chrome"
+        x:Class="Anomaly.Launcher.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="Anomaly Launcher" Icon="/Assets/icon.ico"
+        Width="1024" Height="640" MinWidth="1024" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        ExtendClientAreaToDecorationsHint="True">
+    <!-- The page extends into the title bar, so the bar has the page's color on every system. Avalonia draws the bar's buttons over it
+         (the system's own on macOS); the title row under them is ours: icon and title (App.axaml hides the drawn title). -->
+    <Grid RowDefinitions="Auto,*">
+        <Border Name="TitleRow" Background="{StaticResource Bg}" chrome:WindowDecorationProperties.ElementRole="TitleBar">
+            <StackPanel Orientation="Horizontal" Spacing="10" Margin="12,0" VerticalAlignment="Center">
+                <Image Source="/Assets/icon-64.png" Width="18" Height="18" />
+                <TextBlock Text="Anomaly Launcher" FontSize="13" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" />
+                <TextBlock Name="VersionText" FontSize="13" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" />
+            </StackPanel>
+        </Border>
+        <ContentControl Name="Page" Grid.Row="1" Content="{Binding Current}" />
+    </Grid>
+</Window>

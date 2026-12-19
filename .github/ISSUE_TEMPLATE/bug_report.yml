@@ -1,0 +1,71 @@
+name: Bug report
+description: Something in the launcher or the hub does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A problem inside the game itself (after it has started) belongs in the [game's issues](https://github.com/AnomalyStation/AnomalyStation/issues).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What went wrong, and what you expected instead. Copy the error message exactly, if there was one.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to reproduce
+      description: The steps, as exact as you can.
+      placeholder: |
+        1. Start the launcher and log in
+        2. Pick a server and press Connect
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where
+      options:
+        - Logging in or creating an account
+        - The server list or connecting to a server
+        - Downloading or starting the game
+        - The Versions tab (playing without an account, downloading a server)
+        - The launcher updating itself
+        - The Logs tab
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Launcher version
+      description: Settings tab, "Launcher version".
+      placeholder: 0.2.0
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows
+        - Linux
+        - macOS (Apple silicon)
+        - macOS (Intel)
+    validations:
+      required: true
+  - type: input
+    id: os-version
+    attributes:
+      label: System version
+      placeholder: Windows 11 24H2, Ubuntu 24.04, macOS 15
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs and screenshots
+      description: |
+        If the game started and then failed: the Logs tab, pick the game, press "Copy file" and paste it here (your user folder in it is
+        replaced with ~). A screenshot of the launcher's error helps too.

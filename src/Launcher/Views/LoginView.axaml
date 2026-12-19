@@ -1,0 +1,177 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Anomaly.Launcher.ViewModels"
+             xmlns:l="using:Anomaly.Launcher"
+             x:Class="Anomaly.Launcher.Views.LoginView"
+             x:DataType="vm:LoginViewModel">
+    <Grid RowDefinitions="*,72">
+        <!-- The splash picture, shown whole from the top left and scaled with the logo (same box below) so the logo stays in
+             place at any window size; its edge color fills the rest and its right side fades under the form. -->
+        <Panel Background="#142630" ClipToBounds="True">
+            <Viewbox Stretch="Uniform" HorizontalAlignment="Left" VerticalAlignment="Top">
+                <Image Source="/Assets/station.jpg" Width="1402" Height="1122" />
+            </Viewbox>
+        </Panel>
+        <Border>
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                    <GradientStop Offset="0.42" Color="#00162330" />
+                    <GradientStop Offset="0.62" Color="#D9162330" />
+                    <GradientStop Offset="1" Color="#162330" />
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+
+        <!-- Logo above the fade, in the picture's own box and pixels -->
+        <Viewbox Stretch="Uniform" HorizontalAlignment="Left" VerticalAlignment="Top">
+            <Canvas Width="1402" Height="1122">
+                <Image Source="/Assets/logo.png" Canvas.Left="149" Canvas.Top="66" Width="655" />
+            </Canvas>
+        </Viewbox>
+
+        <Grid ColumnDefinitions="54*,46*">
+
+            <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Disabled">
+                <Border Classes="panel" MaxWidth="580" MinWidth="400" Margin="16,24,40,24" Padding="40,36"
+                        VerticalAlignment="Center">
+                    <StackPanel>
+                        <!-- Log in -->
+                        <StackPanel IsVisible="{Binding IsSignIn}">
+                            <TextBlock Classes="h1" Text="{l:T Login_Title}" HorizontalAlignment="Center" TextAlignment="Center"
+                                       TextWrapping="Wrap" Margin="0,0,0,28" />
+                            <TextBlock Classes="label" Text="{l:T Login_User}" />
+                            <TextBox Classes="field" Text="{Binding Login}" PlaceholderText="{l:T Login_User}">
+                                <TextBox.InnerLeftContent>
+                                    <l:Icon Classes="field" Data="{StaticResource Icon.User}" />
+                                </TextBox.InnerLeftContent>
+                            </TextBox>
+                            <TextBlock Classes="label" Text="{l:T Login_Password}" Margin="0,20,0,8" />
+                            <TextBox Classes="field" Text="{Binding Password}" PasswordChar="•" PlaceholderText="{l:T Login_Password}"
+                                     RevealPassword="{Binding #ShowPassword.IsChecked}">
+                                <TextBox.InnerLeftContent>
+                                    <l:Icon Classes="field" Data="{StaticResource Icon.Lock}" />
+                                </TextBox.InnerLeftContent>
+                                <TextBox.InnerRightContent>
+                                    <ToggleButton Name="ShowPassword" Classes="flat icon" Margin="0,0,8,0" ToolTip.Tip="{l:T Login_ShowPassword}">
+                                        <Panel>
+                                            <l:Icon Data="{StaticResource Icon.Eye}" IsVisible="{Binding !#ShowPassword.IsChecked}" />
+                                            <l:Icon Data="{StaticResource Icon.EyeOff}" IsVisible="{Binding #ShowPassword.IsChecked}" />
+                                        </Panel>
+                                    </ToggleButton>
+                                </TextBox.InnerRightContent>
+                            </TextBox>
+                            <CheckBox IsChecked="{Binding Remember}" Content="{l:T Login_Remember}" Margin="0,20,0,0" />
+                        </StackPanel>
+
+                        <!-- Register -->
+                        <StackPanel IsVisible="{Binding IsRegister}">
+                            <TextBlock Classes="h1" Text="{l:T Register_Title}" HorizontalAlignment="Center" TextAlignment="Center"
+                                       TextWrapping="Wrap" Margin="0,0,0,24" />
+                            <TextBlock Classes="label" Text="{l:T Register_Username}" />
+                            <TextBox Classes="field" Text="{Binding Username}" MaxLength="24" PlaceholderText="{l:T Register_UsernameHint}">
+                                <TextBox.InnerLeftContent>
+                                    <l:Icon Classes="field" Data="{StaticResource Icon.User}" />
+                                </TextBox.InnerLeftContent>
+                            </TextBox>
+                            <TextBlock Classes="label" Text="{l:T Register_Email}" Margin="0,16,0,8" />
+                            <TextBox Classes="field" Text="{Binding Email}" PlaceholderText="name@example.com">
+                                <TextBox.InnerLeftContent>
+                                    <l:Icon Classes="field" Data="{StaticResource Icon.Mail}" />
+                                </TextBox.InnerLeftContent>
+                            </TextBox>
+                            <TextBlock Classes="label" Text="{l:T Register_Password}" Margin="0,16,0,8" />
+                            <TextBox Classes="field" Text="{Binding Password}" PasswordChar="•" RevealPassword="{Binding #ShowNewPassword.IsChecked}">
+                                <TextBox.InnerLeftContent>
+                                    <l:Icon Classes="field" Data="{StaticResource Icon.Lock}" />
+                                </TextBox.InnerLeftContent>
+                                <TextBox.InnerRightContent>
+                                    <ToggleButton Name="ShowNewPassword" Classes="flat icon" Margin="0,0,8,0" ToolTip.Tip="{l:T Login_ShowPassword}">
+                                        <Panel>
+                                            <l:Icon Data="{StaticResource Icon.Eye}" IsVisible="{Binding !#ShowNewPassword.IsChecked}" />
+                                            <l:Icon Data="{StaticResource Icon.EyeOff}" IsVisible="{Binding #ShowNewPassword.IsChecked}" />
+                                        </Panel>
+                                    </ToggleButton>
+                                </TextBox.InnerRightContent>
+                            </TextBox>
+                            <TextBlock Classes="label" Text="{l:T Register_Password2}" Margin="0,16,0,8" />
+                            <TextBox Classes="field" Text="{Binding Password2}" PasswordChar="•" RevealPassword="{Binding #ShowNewPassword.IsChecked}">
+                                <TextBox.InnerLeftContent>
+                                    <l:Icon Classes="field" Data="{StaticResource Icon.Lock}" />
+                                </TextBox.InnerLeftContent>
+                            </TextBox>
+                        </StackPanel>
+
+                        <!-- Forgot password -->
+                        <StackPanel IsVisible="{Binding IsForgot}">
+                            <TextBlock Classes="h1" Text="{l:T Forgot_Title}" HorizontalAlignment="Center" TextAlignment="Center"
+                                       TextWrapping="Wrap" Margin="0,0,0,16" />
+                            <TextBlock Classes="secondary" Text="{l:T Forgot_Hint}" TextWrapping="Wrap" TextAlignment="Center" FontSize="16"
+                                       Margin="0,0,0,24" />
+                            <TextBlock Classes="label" Text="{l:T Register_Email}" />
+                            <TextBox Classes="field" Text="{Binding Email}" PlaceholderText="name@example.com">
+                                <TextBox.InnerLeftContent>
+                                    <l:Icon Classes="field" Data="{StaticResource Icon.Mail}" />
+                                </TextBox.InnerLeftContent>
+                            </TextBox>
+                        </StackPanel>
+
+                        <!-- The hub's answer, beside the fields it concerns -->
+                        <TextBlock Classes="error" Text="{Binding Error}" Margin="0,16,0,0" FontSize="16"
+                                   IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        <Button Classes="link yellow" Content="{l:T Login_Resend}" Command="{Binding ResendCommand}" FontSize="16"
+                                HorizontalAlignment="Left" Margin="0,8,0,0" IsVisible="{Binding CanResend}" />
+                        <TextBlock Classes="info" Text="{Binding Info}" Margin="0,16,0,0" FontSize="16"
+                                   IsVisible="{Binding Info, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+                        <StackPanel IsVisible="{Binding IsSignIn}">
+                            <Button Classes="primary" Content="{l:T Login_SignIn}" Command="{Binding SignInCommand}" IsDefault="{Binding IsSignIn}"
+                                    Margin="0,24,0,0" />
+                            <Button Classes="link yellow" Command="{Binding ShowCommand}" CommandParameter="Register" Margin="0,24,0,0">
+                                <TextBlock Text="{l:T Login_Register}" />
+                            </Button>
+                            <Button Classes="link" Command="{Binding ShowCommand}" CommandParameter="Forgot" Margin="0,16,0,0">
+                                <TextBlock Text="{l:T Login_Forgot}" />
+                            </Button>
+                            <Border Classes="hline" Margin="0,24,0,0" />
+                            <Button Classes="link" Command="{Binding PlayOfflineCommand}" Margin="0,20,0,0">
+                                <TextBlock Text="{l:T Login_Offline}" />
+                            </Button>
+                        </StackPanel>
+                        <StackPanel IsVisible="{Binding IsRegister}">
+                            <Button Classes="primary" Content="{l:T Register_Submit}" Command="{Binding RegisterCommand}" IsDefault="{Binding IsRegister}"
+                                    Margin="0,24,0,0" />
+                            <Button Classes="link" Command="{Binding ShowCommand}" CommandParameter="SignIn" Margin="0,20,0,0">
+                                <TextBlock Text="{l:T Login_Back}" />
+                            </Button>
+                        </StackPanel>
+                        <StackPanel IsVisible="{Binding IsForgot}">
+                            <Button Classes="primary" Content="{l:T Forgot_Submit}" Command="{Binding SendResetCommand}" IsDefault="{Binding IsForgot}"
+                                    Margin="0,24,0,0" />
+                            <Button Classes="link" Command="{Binding ShowCommand}" CommandParameter="SignIn" Margin="0,20,0,0">
+                                <TextBlock Text="{l:T Login_Back}" />
+                            </Button>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- Discord and YouTube on the left, the language on the right -->
+        <Border Grid.Row="1" Classes="bar" BorderThickness="0,1,0,0" Padding="24,0">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                    <Button Classes="flat icon" Width="48" Height="48" Command="{Binding OpenDiscordCommand}" ToolTip.Tip="{l:T Discord}">
+                        <l:Icon Data="{StaticResource Logo.Discord}" Solid="True" Width="30" Height="30" />
+                    </Button>
+                    <Button Classes="flat icon" Width="48" Height="48" Command="{Binding OpenYouTubeCommand}" ToolTip.Tip="{l:T YouTube}">
+                        <l:Icon Data="{StaticResource Logo.YouTube}" Solid="True" Width="30" Height="30" />
+                    </Button>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
+                    <l:Icon Data="{StaticResource Icon.Globe}" Width="22" Height="22" />
+                    <ComboBox Classes="quiet" FontSize="18" ItemsSource="{Binding Language.All}" SelectedItem="{Binding Language.Selected}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

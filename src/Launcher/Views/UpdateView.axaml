@@ -1,0 +1,29 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Anomaly.Launcher.ViewModels"
+             xmlns:l="using:Anomaly.Launcher"
+             x:Class="Anomaly.Launcher.Views.UpdateView"
+             x:DataType="vm:UpdateViewModel">
+    <!-- The station picture behind, dimmed as under the connect dialog; the logo over the update panel -->
+    <Panel Background="#142630" ClipToBounds="True">
+        <Image Source="/Assets/station.jpg" Stretch="UniformToFill" />
+        <Border Background="#B30B141C" />
+        <StackPanel Width="500" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="28">
+            <Image Source="/Assets/logo.png" Height="120" Stretch="Uniform" />
+            <Border Classes="panel" Padding="28">
+                <StackPanel Spacing="16">
+                    <TextBlock Classes="h3" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                    <StackPanel Spacing="14" IsVisible="{Binding IsWorking}">
+                        <TextBlock Classes="secondary" Text="{Binding Status}" />
+                        <ProgressBar Minimum="0" Maximum="100" Value="{Binding Progress}" IsIndeterminate="{Binding ProgressUnknown}" />
+                        <Button HorizontalAlignment="Right" Content="{l:T Update_Skip}" Command="{Binding SkipCommand}" />
+                    </StackPanel>
+                    <StackPanel Spacing="14" IsVisible="{Binding !IsWorking}">
+                        <TextBlock Classes="error" Text="{Binding Error}" FontSize="16" TextWrapping="Wrap" />
+                        <Button Classes="primary small" HorizontalAlignment="Right" Content="{l:T Update_Continue}" Command="{Binding SkipCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </Panel>
+</UserControl>

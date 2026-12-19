@@ -1,0 +1,19 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/Contracts/">
+    <Project Path="src/Contracts/Anomaly.Contracts.csproj" />
+  </Folder>
+  <Folder Name="/src/Hub/">
+    <Project Path="src/Hub/Anomaly.Hub.csproj" />
+  </Folder>
+  <Folder Name="/src/Launcher/">
+    <Project Path="src/Launcher/Anomaly.Launcher.csproj" />
+  </Folder>
+  <Folder Name="/tests/" />
+  <Folder Name="/tests/Hub.Tests/">
+    <Project Path="tests/Hub.Tests/Anomaly.Hub.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tests/Launcher.Tests/">
+    <Project Path="tests/Launcher.Tests/Anomaly.Launcher.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,17 @@
+# Weekly updates for NuGet packages and GitHub Actions.
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      # One pull request per package family.
+      avalonia:
+        patterns: ["Avalonia*"]
+      aspnetcore:
+        patterns: ["Microsoft.AspNetCore.*", "Microsoft.EntityFrameworkCore*", "Microsoft.Extensions.*", "System.Security.Cryptography.ProtectedData"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

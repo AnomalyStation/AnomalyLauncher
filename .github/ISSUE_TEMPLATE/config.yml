@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/AnomalyStation/AnomalyLauncher/security/advisories/new
+    about: Report security problems privately, not in a public issue (SECURITY.md).
+  - name: A bug inside the game
+    url: https://github.com/AnomalyStation/AnomalyStation/issues/new/choose
+    about: Problems after the game has started go to the game's repository.
+  - name: Questions and help
+    url: https://discord.com/invite/3QYKDaWVX3
+    about: Ask on our Discord.

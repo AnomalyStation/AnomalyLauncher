@@ -1,0 +1,4 @@
+# LF everywhere: the deploy scripts run on Linux.
+* text=auto eol=lf
+*.png binary
+*.jpg binary

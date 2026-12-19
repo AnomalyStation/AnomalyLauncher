@@ -1,0 +1,598 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Anomaly.Launcher.ViewModels"
+             xmlns:l="using:Anomaly.Launcher"
+             x:Class="Anomaly.Launcher.Views.HomeView"
+             x:DataType="vm:HomeViewModel">
+    <Grid RowDefinitions="Auto,*">
+        <!-- Header: logo, pages, profile, Discord, language -->
+        <Border Name="HeaderBar" Classes="bar" BorderThickness="0,0,0,1" Height="120" Padding="28,0">
+            <!-- as wide as the bar (HomeView.axaml.cs): logo at the left edge, account, links and language at the right; scaled
+                 down when the content is wider (a long name at the smallest width) -->
+            <Viewbox StretchDirection="DownOnly">
+            <Grid Name="HeaderRow" ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto,Auto,Auto" Height="120">
+                <Image Source="/Assets/logo.png" Height="92" Stretch="Uniform" VerticalAlignment="Center" />
+                <Border Grid.Column="1" Classes="vline" Margin="28,36" />
+                <ListBox Grid.Column="2" Classes="nav" SelectedIndex="{Binding SelectedTab}" VerticalAlignment="Center">
+                    <ListBoxItem Content="{l:T Tab_Servers}" />
+                    <ListBoxItem Content="{l:T Tab_Host}" />
+                    <ListBoxItem Content="{l:T Tab_Versions}" />
+                    <ListBoxItem Content="{l:T Tab_News}" />
+                    <ListBoxItem Content="{l:T Tab_Logs}" />
+                    <ListBoxItem Content="{l:T Tab_Settings}" />
+                </ListBox>
+
+                <Button Grid.Column="4" Classes="flat" Background="{StaticResource BgDeep}" Padding="14,0" Command="{Binding LogoutCommand}"
+                        IsVisible="{Binding !IsLoggedIn}">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <l:Icon Data="{StaticResource Icon.User}" />
+                        <TextBlock Text="{l:T Profile_Login}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Grid.Column="4" Classes="flat" Background="{StaticResource BgDeep}" Padding="14,0" ToolTip.Tip="{l:T Profile_Logout}"
+                        IsVisible="{Binding IsLoggedIn}">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <l:Icon Data="{StaticResource Icon.User}" />
+                        <TextBlock Text="{Binding Username}" MaxWidth="200" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                        <l:Icon Data="{StaticResource Icon.ChevronDown}" Width="16" Height="16" />
+                    </StackPanel>
+                    <Button.Flyout>
+                        <MenuFlyout Placement="BottomEdgeAlignedRight">
+                            <MenuItem Header="{l:T Profile_Logout}" Command="{Binding LogoutCommand}" />
+                        </MenuFlyout>
+                    </Button.Flyout>
+                </Button>
+                <Border Grid.Column="5" Classes="vline" Margin="12,40" />
+                <StackPanel Grid.Column="6" Orientation="Horizontal" Spacing="4">
+                    <Button Classes="flat icon" Command="{Binding OpenDiscordCommand}" ToolTip.Tip="{l:T Discord}">
+                        <l:Icon Data="{StaticResource Logo.Discord}" Solid="True" Width="26" Height="26" />
+                    </Button>
+                    <Button Classes="flat icon" Command="{Binding OpenYouTubeCommand}" ToolTip.Tip="{l:T YouTube}">
+                        <l:Icon Data="{StaticResource Logo.YouTube}" Solid="True" Width="26" Height="26" />
+                    </Button>
+                </StackPanel>
+                <Border Grid.Column="7" Classes="vline" Margin="12,40" />
+                <StackPanel Grid.Column="8" Orientation="Horizontal" Spacing="2">
+                    <l:Icon Data="{StaticResource Icon.Globe}" Width="22" Height="22" />
+                    <ComboBox Classes="quiet" ItemsSource="{Binding Language.All}" SelectedItem="{Binding Language.Selected}" />
+                </StackPanel>
+            </Grid>
+            </Viewbox>
+        </Border>
+
+        <Carousel Grid.Row="1" SelectedIndex="{Binding SelectedTab}">
+            <!-- Servers: list with search, connection by address, selected server -->
+            <Grid ColumnDefinitions="62*,38*" ColumnSpacing="24" Margin="24">
+                <Grid RowDefinitions="*,Auto" RowSpacing="16">
+                    <Border Classes="panel" Padding="24,20,24,12">
+                        <Grid RowDefinitions="Auto,Auto,*">
+                            <!-- the heading in full; the search takes the rest, up to 300 -->
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="3*" MaxWidth="300" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Classes="h2" Text="{l:T Servers_Title}" VerticalAlignment="Center" />
+                                <TextBox Grid.Column="2" Text="{Binding Search}" PlaceholderText="{l:T Servers_Search}">
+                                    <TextBox.InnerLeftContent>
+                                        <l:Icon Data="{StaticResource Icon.Search}" Margin="14,0,0,0" Foreground="{StaticResource TextSecondary}" />
+                                    </TextBox.InnerLeftContent>
+                                </TextBox>
+                                <Button Grid.Column="3" Classes="flat icon" Command="{Binding RefreshCommand}" ToolTip.Tip="{l:T Servers_Refresh}">
+                                    <l:Icon Data="{StaticResource Icon.Refresh}" />
+                                </Button>
+                            </Grid>
+
+                            <Grid Grid.Row="1" ColumnDefinitions="44,*,100,130,120" Margin="9,20,17,8">
+                                <TextBlock Grid.Column="1" Classes="secondary" Text="{l:T Servers_Name}" />
+                                <TextBlock Grid.Column="2" Classes="secondary" Text="{l:T Servers_Players}" />
+                                <TextBlock Grid.Column="3" Classes="secondary" Text="{l:T Servers_Round}" />
+                                <TextBlock Grid.Column="4" Classes="secondary" Text="{l:T Servers_State}" />
+                            </Grid>
+
+                            <ListBox Grid.Row="2" Classes="servers" ItemsSource="{Binding Servers}" SelectedItem="{Binding Selected}">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ServerRow">
+                                        <Grid ColumnDefinitions="44,*,100,130,120">
+                                            <Button Classes="flat icon star" Classes.on="{Binding IsFavorite}" Command="{Binding ToggleFavorite}"
+                                                    ToolTip.Tip="{l:T Servers_Favorite}" Width="36" Height="36">
+                                                <l:Icon Data="{StaticResource Icon.Star}" Width="22" Height="22" />
+                                            </Button>
+                                            <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="20" FontWeight="SemiBold"
+                                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                            <TextBlock Grid.Column="2" Text="{Binding PlayersText}" FontSize="18" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="3" Classes="secondary" Text="{Binding RoundText}" FontSize="18" VerticalAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                                <Ellipse Width="10" Height="10" Fill="{Binding StateBrush}" />
+                                                <TextBlock Text="{Binding StateText}" Foreground="{Binding StateBrush}" FontSize="18" FontWeight="SemiBold" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <StackPanel Grid.Row="2" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8" IsVisible="{Binding !Servers.Count}">
+                                <StackPanel Spacing="8" IsVisible="{Binding IsLoggedIn}">
+                                    <TextBlock Classes="muted" FontSize="18" HorizontalAlignment="Center" Text="{l:T Servers_Loading}" IsVisible="{Binding !Loaded}" />
+                                    <TextBlock Classes="muted" FontSize="18" HorizontalAlignment="Center" Text="{l:T Servers_Empty}" IsVisible="{Binding Loaded}" />
+                                    <TextBlock Classes="error" TextAlignment="Center" Text="{Binding ListError}" />
+                                </StackPanel>
+                                <StackPanel Spacing="16" IsVisible="{Binding !IsLoggedIn}" MaxWidth="420">
+                                    <TextBlock Classes="muted" FontSize="18" TextAlignment="Center" TextWrapping="Wrap" Text="{l:T Servers_LoginToSee}" />
+                                    <Button Classes="primary small" HorizontalAlignment="Center" Content="{l:T Profile_Login}" Command="{Binding LogoutCommand}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Row="1" Classes="panel" Padding="20,12">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                            <TextBlock Text="{l:T Servers_DirectTitle}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <TextBox Grid.Column="1" Text="{Binding DirectAddress}" PlaceholderText="{l:T Servers_Direct}" />
+                            <Button Grid.Column="2" Content="{l:T Servers_Connect}" Command="{Binding ConnectDirectCommand}" />
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- Selected server: picture, name and state stay fixed; what is below the line scrolls -->
+                <Border Grid.Column="1" Classes="panel" Padding="20" MinWidth="360">
+                    <Panel>
+                        <TextBlock Classes="muted" FontSize="18" Text="{l:T Servers_Select}" TextWrapping="Wrap" TextAlignment="Center"
+                                   VerticalAlignment="Center" HorizontalAlignment="Center" Margin="24"
+                                   IsVisible="{Binding Selected, Converter={x:Static ObjectConverters.IsNull}}" />
+                        <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto" IsVisible="{Binding Selected, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <!-- the banner frame keeps its shape as the panel widens: scaled, not cropped to a strip -->
+                            <Viewbox Stretch="Uniform">
+                                <Border CornerRadius="12" ClipToBounds="True" Width="420" Height="176">
+                                    <Panel>
+                                        <Image Source="/Assets/station.jpg" Stretch="UniformToFill" />
+                                        <Image Source="{Binding SelectedBanner}" Stretch="UniformToFill"
+                                               IsVisible="{Binding SelectedBanner, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                    </Panel>
+                                </Border>
+                            </Viewbox>
+                            <TextBlock Grid.Row="1" Classes="h2" Text="{Binding Selected.Name}" TextWrapping="Wrap" MaxLines="2"
+                                       TextTrimming="CharacterEllipsis" Margin="4,16,4,0" />
+                            <WrapPanel Grid.Row="2" Margin="4,8,4,0">
+                                <Ellipse Width="10" Height="10" Fill="{Binding Selected.StateBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <TextBlock Text="{Binding Selected.StateText}" Foreground="{Binding Selected.StateBrush}" FontSize="18" FontWeight="SemiBold" />
+                                <Border Classes="vline" Margin="14,3" IsVisible="{Binding Selected.Online}" />
+                                <TextBlock Text="{Binding Selected.PlayersLine}" FontSize="18" IsVisible="{Binding Selected.Online}" />
+                                <Border Classes="vline" Margin="14,3" IsVisible="{Binding Selected.Online}" />
+                                <TextBlock Classes="secondary" Text="{Binding Selected.RoundText}" FontSize="18" IsVisible="{Binding Selected.Online}" />
+                            </WrapPanel>
+                            <Border Grid.Row="3" Classes="hline" Margin="4,16" />
+                            <ScrollViewer Grid.Row="4" HorizontalScrollBarVisibility="Disabled" Padding="4,0,12,0">
+                                <StackPanel Grid.IsSharedSizeScope="True" Spacing="10">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="Label" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Classes="secondary" Text="{l:T Servers_Address}" Margin="0,0,24,0" />
+                                        <SelectableTextBlock Grid.Column="1" Text="{Binding Selected.Address}" TextWrapping="Wrap" />
+                                    </Grid>
+                                    <Grid IsVisible="{Binding Selected.Mode, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="Label" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Classes="secondary" Text="{l:T Servers_Mode}" Margin="0,0,24,0" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Selected.Mode}" TextWrapping="Wrap" />
+                                    </Grid>
+                                    <Grid IsVisible="{Binding Selected.Map, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="Label" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Classes="secondary" Text="{l:T Servers_Map}" Margin="0,0,24,0" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Selected.Map}" TextWrapping="Wrap" />
+                                    </Grid>
+                                    <Grid IsVisible="{Binding Selected.Version, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="Label" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Classes="secondary" Text="{l:T Servers_Version}" Margin="0,0,24,0" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Selected.Version}" TextWrapping="Wrap" />
+                                    </Grid>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="Label" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Classes="secondary" Text="{l:T Servers_Description}" Margin="0,0,24,0" />
+                                        <SelectableTextBlock Grid.Column="1" Text="{Binding Selected.Description}" TextWrapping="Wrap" LineHeight="24" />
+                                    </Grid>
+                                </StackPanel>
+                            </ScrollViewer>
+                            <Button Grid.Row="5" Classes="primary" Command="{Binding ConnectSelectedCommand}" Margin="0,16,0,0">
+                                <StackPanel Orientation="Horizontal" Spacing="14">
+                                    <l:Icon Data="{StaticResource Icon.Play}" Fill="{Binding $self.Foreground}" Width="26" Height="26" />
+                                    <TextBlock Text="{l:T Servers_Connect}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </Panel>
+                </Border>
+            </Grid>
+
+            <!-- Host: a server on this computer; settings, state, addresses for friends, then its log -->
+            <Grid ColumnDefinitions="40*,60*" ColumnSpacing="24" Margin="24">
+                <Border Classes="panel" Padding="24,20" MinWidth="380">
+                    <Grid RowDefinitions="Auto,Auto,*,Auto">
+                        <TextBlock Classes="h2" Text="{l:T Host_Title}" />
+                        <TextBlock Grid.Row="1" Classes="secondary" Text="{l:T Host_Intro}" TextWrapping="Wrap" LineHeight="24" Margin="0,8,0,0" />
+                        <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled" Padding="0,0,12,0" Margin="0,16,0,0">
+                            <StackPanel Spacing="14">
+                                <!-- server state in plain words -->
+                                <Border Background="{StaticResource BgDeep}" CornerRadius="12" Padding="16,14" BorderThickness="1"
+                                        BorderBrush="{Binding Host.StateBrush}" IsVisible="{Binding Host.HasState}">
+                                    <StackPanel Spacing="8">
+                                        <StackPanel Orientation="Horizontal" Spacing="10">
+                                            <Ellipse Width="12" Height="12" Fill="{Binding Host.StateBrush}" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding Host.StateTitle}" Foreground="{Binding Host.StateBrush}" FontSize="20" FontWeight="Bold" />
+                                        </StackPanel>
+                                        <TextBlock Classes="secondary" Text="{Binding Host.StateText}" TextWrapping="Wrap" LineHeight="24" />
+                                        <ProgressBar IsIndeterminate="True" IsVisible="{Binding Host.IsBusy}" />
+                                        <TextBlock Classes="muted small" Text="{l:T Host_Firewall}" TextWrapping="Wrap" IsVisible="{Binding Host.ShowFirewall}" />
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- settings, shown while no server runs -->
+                                <StackPanel Spacing="12" IsVisible="{Binding Host.IsIdle}">
+                                    <StackPanel>
+                                        <TextBlock Classes="label" Text="{l:T Host_Version}" />
+                                        <ComboBox MinHeight="44" CornerRadius="10" HorizontalAlignment="Stretch" ItemsSource="{Binding Versions.Versions}"
+                                                  SelectedItem="{Binding Versions.Selected}" />
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Classes="label" Text="{l:T Host_Map}" />
+                                        <ComboBox MinHeight="44" CornerRadius="10" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:HostViewModel.Maps}"
+                                                  SelectedItem="{Binding Host.Map}" />
+                                    </StackPanel>
+                                    <Grid ColumnDefinitions="*,120" ColumnSpacing="12">
+                                        <StackPanel>
+                                            <TextBlock Classes="label" Text="{l:T Host_Player}" />
+                                            <TextBox Text="{Binding Host.Player}" MaxLength="24" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Classes="label" Text="{l:T Host_Port}" />
+                                            <TextBox Text="{Binding Host.Port}" MaxLength="5" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <CheckBox IsChecked="{Binding Host.JoinWhenReady}" Content="{l:T Host_JoinWhenReady}" />
+                                </StackPanel>
+
+                                <!-- addresses friends join at, shown while it runs -->
+                                <StackPanel Spacing="10" IsVisible="{Binding Host.IsRunning}">
+                                    <TextBlock Classes="label" Text="{l:T Host_Addresses}" />
+                                    <ItemsControl ItemsSource="{Binding Host.Addresses}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:AddressRow">
+                                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,0,0,8">
+                                                    <SelectableTextBlock Text="{Binding Address}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                                    <Button Grid.Column="1" Command="{Binding Copy}">
+                                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                                            <l:Icon Data="{StaticResource Icon.Copy}" Width="18" Height="18" />
+                                                            <TextBlock Text="{l:T Host_Copy}" VerticalAlignment="Center" />
+                                                        </StackPanel>
+                                                    </Button>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock Classes="muted" Text="{l:T Host_NoLan}" TextWrapping="Wrap" IsVisible="{Binding Host.NoAddresses}" />
+                                    <TextBlock Text="{l:T Host_HowToJoin}" TextWrapping="Wrap" LineHeight="24" />
+                                    <TextBlock Classes="secondary" Text="{Binding Host.AddressHint}" TextWrapping="Wrap" LineHeight="24" />
+                                </StackPanel>
+
+                                <TextBlock Classes="error" Text="{Binding Host.Error}" TextWrapping="Wrap"
+                                           IsVisible="{Binding Host.Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                <TextBlock Text="{Binding Host.Notice}" Foreground="{StaticResource Online}" FontWeight="SemiBold" TextWrapping="Wrap"
+                                           IsVisible="{Binding Host.Notice, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <Button Grid.Row="3" Classes="primary" Command="{Binding HostStartCommand}" IsVisible="{Binding Host.IsIdle}" Margin="0,16,0,0">
+                            <StackPanel Orientation="Horizontal" Spacing="14">
+                                <l:Icon Data="{StaticResource Icon.Play}" Fill="{Binding $self.Foreground}" Width="26" Height="26" />
+                                <TextBlock Text="{l:T Host_Start}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Grid Grid.Row="3" ColumnDefinitions="*,Auto" ColumnSpacing="12" IsVisible="{Binding Host.IsRunning}" Margin="0,16,0,0">
+                            <Button Classes="primary" Command="{Binding Host.PlayCommand}" IsEnabled="{Binding Host.IsReady}">
+                                <StackPanel Orientation="Horizontal" Spacing="14">
+                                    <l:Icon Data="{StaticResource Icon.Play}" Fill="{Binding $self.Foreground}" Width="26" Height="26" />
+                                    <TextBlock Text="{l:T Host_Play}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button Grid.Column="1" Classes="danger" MinHeight="64" FontSize="18" Content="{l:T Host_Stop}"
+                                    Command="{Binding Host.StopCommand}" IsEnabled="{Binding Host.CanStop}" />
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Column="1" Classes="panel" Padding="20">
+                    <Grid RowDefinitions="Auto,*" RowSpacing="14">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <TextBlock Classes="h3" Text="{l:T Host_Log}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            <WrapPanel Grid.Column="1" ItemSpacing="12" LineSpacing="12">
+                                <Button Command="{Binding Host.CopyLogCommand}" IsEnabled="{Binding Host.HasLog}">
+                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                        <l:Icon Data="{StaticResource Icon.Copy}" Width="20" Height="20" />
+                                        <TextBlock Text="{l:T Logs_CopyText}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Command="{Binding Host.OpenLogFolderCommand}">
+                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                        <l:Icon Data="{StaticResource Icon.Folder}" Width="20" Height="20" />
+                                        <TextBlock Text="{l:T Logs_OpenFolder}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                            </WrapPanel>
+                        </Grid>
+                        <Border Grid.Row="1" Background="{StaticResource BgDeep}" CornerRadius="10" Padding="4">
+                            <Panel>
+                                <!-- read-only; follows the newest line (HomeView.axaml.cs) -->
+                                <TextBox Name="HostLog" Classes="log" IsReadOnly="True" Text="{Binding Host.LogText}" TextWrapping="Wrap" AcceptsReturn="True"
+                                         FontFamily="Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace" FontSize="13"
+                                         Foreground="{StaticResource TextSecondary}" IsVisible="{Binding Host.HasLog}" />
+                                <TextBlock Classes="muted" FontSize="18" Text="{l:T Host_LogEmpty}" TextWrapping="Wrap" TextAlignment="Center"
+                                           VerticalAlignment="Center" HorizontalAlignment="Center" Margin="24" IsVisible="{Binding !Host.HasLog}" />
+                            </Panel>
+                        </Border>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- Versions: the game's releases from GitHub, playable without the hub or an account -->
+            <Grid ColumnDefinitions="62*,38*" ColumnSpacing="24" Margin="24">
+                <Border Classes="panel" Padding="24,20">
+                    <Grid RowDefinitions="Auto,Auto,*">
+                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                            <TextBlock Classes="h2" Text="{l:T Tab_Versions}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            <ComboBox Grid.Column="1" MinWidth="280" MinHeight="44" CornerRadius="10" ItemsSource="{Binding Versions.Versions}"
+                                      SelectedItem="{Binding Versions.Selected}" />
+                            <Button Grid.Column="2" Classes="flat icon" Command="{Binding Versions.RefreshCommand}" ToolTip.Tip="{l:T Servers_Refresh}">
+                                <l:Icon Data="{StaticResource Icon.Refresh}" />
+                            </Button>
+                        </Grid>
+                        <Border Grid.Row="1" Classes="hline" Margin="0,20,0,16" />
+                        <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled" Padding="0,0,12,0">
+                            <StackPanel Spacing="10">
+                                <TextBlock Classes="h3" Text="{l:T Versions_Notes}" />
+                                <ItemsControl ItemsSource="{Binding Versions.NoteLines}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:NoteLine">
+                                            <Panel>
+                                                <TextBlock Text="{Binding Text}" FontSize="17" FontWeight="SemiBold" Margin="0,12,0,4" IsVisible="{Binding IsHeading}" />
+                                                <SelectableTextBlock Classes="secondary" Text="{Binding Text}" TextWrapping="Wrap" LineHeight="24" Margin="0,2"
+                                                                     IsVisible="{Binding IsEntry}" />
+                                            </Panel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </ScrollViewer>
+                        <ProgressBar Grid.Row="2" IsIndeterminate="True" VerticalAlignment="Top" IsVisible="{Binding Versions.Loading}" />
+                    </Grid>
+                </Border>
+
+                <Border Grid.Column="1" Classes="panel" Padding="20" MinWidth="360">
+                    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto">
+                        <Viewbox Stretch="Uniform">
+                            <Border CornerRadius="12" ClipToBounds="True" Width="420" Height="120">
+                                <Image Source="/Assets/station.jpg" Stretch="UniformToFill" />
+                            </Border>
+                        </Viewbox>
+                        <TextBlock Grid.Row="1" Classes="h2" Text="{Binding Versions.Selected.Version, FallbackValue=''}"
+                                   TextTrimming="CharacterEllipsis" Margin="4,16,4,0" />
+                        <WrapPanel Grid.Row="2" Margin="4,8,4,0">
+                            <Ellipse Width="10" Height="10" Fill="{Binding Versions.StateBrush}" VerticalAlignment="Center" Margin="0,0,8,0"
+                                     IsVisible="{Binding Versions.Client, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <TextBlock Text="{Binding Versions.StateText}" Foreground="{Binding Versions.StateBrush}" FontSize="18" FontWeight="SemiBold" />
+                            <Border Classes="vline" Margin="14,3" IsVisible="{Binding Versions.Client, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <TextBlock Classes="secondary" Text="{Binding Versions.Selected.Date, FallbackValue=''}" FontSize="18" />
+                        </WrapPanel>
+                        <Border Grid.Row="3" Classes="hline" Margin="4,16" />
+                        <ScrollViewer Grid.Row="4" HorizontalScrollBarVisibility="Disabled" Padding="4,0,12,0">
+                            <StackPanel Spacing="12">
+                                <TextBlock Classes="secondary" Text="{l:T Versions_Hint}" TextWrapping="Wrap" LineHeight="24" />
+                                <TextBlock Classes="error" Text="{Binding Versions.Error}" TextWrapping="Wrap"
+                                           IsVisible="{Binding Versions.Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                <WrapPanel ItemSpacing="12" LineSpacing="12" IsVisible="{Binding Versions.Installed}">
+                                    <Button Command="{Binding OpenVersionFolderCommand}">
+                                        <StackPanel Orientation="Horizontal" Spacing="10">
+                                            <l:Icon Data="{StaticResource Icon.Folder}" Width="20" Height="20" />
+                                            <TextBlock Text="{l:T Versions_OpenFolder}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Content="{l:T Versions_Delete}" Command="{Binding DeleteVersionCommand}" />
+                                </WrapPanel>
+                                <Border Classes="hline" Margin="0,4" />
+                                <TextBlock Classes="label" Text="{l:T Versions_Server}" />
+                                <TextBlock Classes="secondary" Text="{l:T Versions_ServerHint}" TextWrapping="Wrap" LineHeight="24"
+                                           IsVisible="{Binding Versions.HasServer}" />
+                                <TextBlock Classes="muted" Text="{l:T Versions_NoServer}" TextWrapping="Wrap" IsVisible="{Binding !Versions.HasServer}" />
+                                <Button HorizontalAlignment="Left" Command="{Binding DownloadServerCommand}" IsVisible="{Binding Versions.HasServer}">
+                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                        <l:Icon Data="{StaticResource Icon.Download}" Width="20" Height="20" />
+                                        <TextBlock Text="{l:T Versions_DownloadServer}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </ScrollViewer>
+                        <Grid Grid.Row="5" ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,16,0,0">
+                            <Button Classes="primary" Command="{Binding PlayVersionCommand}" IsEnabled="{Binding Versions.CanPlay}">
+                                <StackPanel Orientation="Horizontal" Spacing="14">
+                                    <l:Icon Data="{StaticResource Icon.Play}" Fill="{Binding $self.Foreground}" Width="26" Height="26" />
+                                    <TextBlock Text="{l:T Versions_Play}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button Grid.Column="1" MinHeight="64" Command="{Binding OpenEditorCommand}" IsEnabled="{Binding Versions.CanPlay}"
+                                    ToolTip.Tip="{l:T Versions_EditorTip}">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <l:Icon Data="{StaticResource Icon.Map}" Width="22" Height="22" />
+                                    <TextBlock Text="{l:T Versions_Editor}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- News -->
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                <StackPanel MaxWidth="960" Margin="24" Spacing="16">
+                    <TextBlock Classes="h2" Text="{l:T Tab_News}" />
+                    <TextBlock Classes="muted" FontSize="18" Text="{l:T News_Empty}" IsVisible="{Binding !News.Count}" />
+                    <ItemsControl ItemsSource="{Binding News}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:NewsRow">
+                                <Border Classes="panel" Margin="0,0,0,16">
+                                    <StackPanel Spacing="8">
+                                        <TextBlock Classes="muted small" Text="{Binding Date}" />
+                                        <TextBlock Classes="h3" Text="{Binding Title}" TextWrapping="Wrap" />
+                                        <TextBlock Classes="secondary" Text="{Binding Body}" TextWrapping="Wrap" LineHeight="24" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Logs: the game's runs, newest first, filtered by day; the selected one can be read and copied -->
+            <Grid ColumnDefinitions="36*,64*" ColumnSpacing="24" Margin="24">
+                <Border Classes="panel" Padding="24,20,24,12">
+                    <Grid RowDefinitions="Auto,*">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                            <TextBlock Classes="h2" Text="{l:T Tab_Logs}" VerticalAlignment="Center" />
+                            <ComboBox Grid.Column="1" MinWidth="120" MinHeight="44" HorizontalAlignment="Stretch" CornerRadius="10" ItemsSource="{Binding Logs.Days}"
+                                      SelectedItem="{Binding Logs.SelectedDay}" />
+                            <Button Grid.Column="2" Classes="flat icon" Command="{Binding Logs.RefreshCommand}" ToolTip.Tip="{l:T Servers_Refresh}">
+                                <l:Icon Data="{StaticResource Icon.Refresh}" />
+                            </Button>
+                        </Grid>
+                        <ListBox Grid.Row="1" Classes="servers" Margin="0,16,0,0" ItemsSource="{Binding Logs.Logs}" SelectedItem="{Binding Logs.Selected}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:LogRow">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="8,0">
+                                        <StackPanel VerticalAlignment="Center" Spacing="2">
+                                            <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{l:T Logs_Last}" Foreground="{StaticResource Online}" FontSize="14" FontWeight="SemiBold"
+                                                       IsVisible="{Binding IsLast}" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Classes="secondary" Text="{Binding SizeText}" FontSize="16" VerticalAlignment="Center" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <TextBlock Grid.Row="1" Classes="muted" FontSize="18" Text="{l:T Logs_Empty}" TextWrapping="Wrap" TextAlignment="Center"
+                                   VerticalAlignment="Center" Margin="12" IsVisible="{Binding !Logs.Logs.Count}" />
+                    </Grid>
+                </Border>
+
+                <Border Grid.Column="1" Classes="panel" Padding="20">
+                    <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="14">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="h3" Text="{Binding Logs.Selected.Title, FallbackValue=''}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Column="1" Classes="secondary" Text="{Binding Logs.Selected.SizeText, FallbackValue=''}" VerticalAlignment="Center" />
+                        </Grid>
+                        <WrapPanel Grid.Row="1" ItemSpacing="12" LineSpacing="12">
+                            <Button Classes="primary small" Command="{Binding Logs.CopyFileCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <l:Icon Data="{StaticResource Icon.Copy}" Foreground="{Binding $parent[Button].Foreground}" Width="20" Height="20" />
+                                    <TextBlock Text="{l:T Logs_CopyFile}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button Command="{Binding Logs.CopyTextCommand}" Content="{l:T Logs_CopyText}" />
+                            <Button Command="{Binding Logs.OpenFolderCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <l:Icon Data="{StaticResource Icon.Folder}" Width="20" Height="20" />
+                                    <TextBlock Text="{l:T Logs_OpenFolder}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </WrapPanel>
+                        <Border Grid.Row="2" Background="{StaticResource BgDeep}" CornerRadius="10" Padding="14,10">
+                            <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                                <SelectableTextBlock Text="{Binding Logs.Text}" TextWrapping="Wrap" FontFamily="Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace"
+                                                     FontSize="13" LineHeight="19" Foreground="{StaticResource TextSecondary}" />
+                            </ScrollViewer>
+                        </Border>
+                        <StackPanel Grid.Row="3" Spacing="4">
+                            <TextBlock Classes="muted small" Text="{l:T Logs_Cut}" TextWrapping="Wrap" IsVisible="{Binding Logs.Cut}" />
+                            <TextBlock Classes="muted small" Text="{l:T Logs_CopyHint}" TextWrapping="Wrap" IsVisible="{Binding Logs.Notice, Converter={x:Static ObjectConverters.IsNull}}" />
+                            <TextBlock Text="{Binding Logs.Notice}" Foreground="{StaticResource Online}" FontWeight="SemiBold" TextWrapping="Wrap"
+                                       IsVisible="{Binding Logs.Notice, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- Settings -->
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                <Border Classes="panel" MaxWidth="760" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="24" Padding="32">
+                    <StackPanel Spacing="20">
+                        <TextBlock Classes="h2" Text="{l:T Tab_Settings}" />
+                        <StackPanel>
+                            <TextBlock Classes="label" Text="{l:T Settings_Language}" />
+                            <ComboBox MinWidth="220" MinHeight="44" CornerRadius="10" ItemsSource="{Binding Language.All}" SelectedItem="{Binding Language.Selected}" />
+                        </StackPanel>
+                        <Border Classes="hline" />
+                        <StackPanel>
+                            <TextBlock Classes="label" Text="{l:T Settings_Clients}" />
+                            <SelectableTextBlock Classes="secondary" Text="{Binding ClientsFolder}" TextWrapping="Wrap" Margin="0,0,0,12" />
+                            <Button HorizontalAlignment="Left" Content="{l:T Settings_Open}" Command="{Binding OpenClientsFolderCommand}" />
+                        </StackPanel>
+                        <Border Classes="hline" />
+                        <StackPanel>
+                            <TextBlock Classes="label" Text="{l:T Settings_Version}" />
+                            <TextBlock Classes="secondary" Text="{Binding Version}" />
+                        </StackPanel>
+                        <Border Classes="hline" />
+                        <StackPanel Spacing="12">
+                            <ToggleButton Name="ShowLicenses" Classes="flat" HorizontalAlignment="Left" Padding="0,0,10,0">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Text="{l:T Settings_Licenses}" FontSize="18" FontWeight="Medium" VerticalAlignment="Center" />
+                                    <l:Icon Data="{StaticResource Icon.ChevronDown}" Width="18" Height="18" />
+                                </StackPanel>
+                            </ToggleButton>
+                            <SelectableTextBlock Classes="secondary" Text="{Binding Licenses}" TextWrapping="Wrap" FontSize="13"
+                                                 IsVisible="{Binding #ShowLicenses.IsChecked}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </ScrollViewer>
+        </Carousel>
+
+        <!-- Connecting: progress, the unofficial-client question, or an error -->
+        <Border Grid.RowSpan="2" Background="#B30B141C" IsVisible="{Binding ConnectOpen}">
+            <Border Classes="panel" Width="500" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="28">
+                <StackPanel Spacing="16">
+                    <TextBlock Classes="h3" Text="{Binding ConnectTitle}" TextTrimming="CharacterEllipsis" />
+                    <StackPanel Spacing="14" IsVisible="{Binding IsWorking}">
+                        <TextBlock Classes="secondary" Text="{Binding ConnectStatus}" />
+                        <ProgressBar Minimum="0" Maximum="100" Value="{Binding ConnectProgress}" IsIndeterminate="{Binding ProgressUnknown}" />
+                        <Button HorizontalAlignment="Right" Content="{l:T Connect_Cancel}" Command="{Binding CloseConnectCommand}" />
+                    </StackPanel>
+                    <StackPanel Spacing="14" IsVisible="{Binding AskingUnofficial}">
+                        <TextBlock Text="{l:T Unofficial_Title}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource Yellow}" />
+                        <TextBlock Classes="secondary" Text="{l:T Unofficial_Text}" TextWrapping="Wrap" LineHeight="24" />
+                        <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">
+                            <Button Content="{l:T Unofficial_Run}" Command="{Binding AnswerUnofficialCommand}" CommandParameter="run" />
+                            <Button Classes="primary small" IsDefault="True" Content="{l:T Connect_Cancel}" Command="{Binding AnswerUnofficialCommand}" CommandParameter="cancel" />
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel Spacing="14" IsVisible="{Binding ConnectError, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <TextBlock Classes="error" Text="{Binding ConnectError}" FontSize="16" />
+                        <Button HorizontalAlignment="Right" Content="{l:T Connect_Close}" Command="{Binding CloseConnectCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Border>
+    </Grid>
+</UserControl>
